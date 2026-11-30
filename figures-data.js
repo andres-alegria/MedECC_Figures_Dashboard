@@ -13,6 +13,11 @@ window.MEDECC_FIGURES = [
     "v": 0,
     "file": "figures/Ch_1_Figure_2_v0.jpg",
     "mtime": 1791467993
+   },
+   {
+    "v": 1,
+    "file": "figures/Ch_1_Figure_2_v1.jpg",
+    "mtime": 1796050911
    }
   ]
  },
