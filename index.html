@@ -40,6 +40,9 @@ a:hover{color:#252061}
   /* the sidebar becomes a slim top bar: brand row + a sideways-scrolling tab row */
   [data-m="app"]{flex-direction:column !important;height:100dvh !important}
   [data-m="side"]{width:auto !important}
+  /* in a column layout the main area must be allowed to shrink to the screen,
+     or it grows to the height of every card and the grid never scrolls */
+  [data-m="main"]{min-height:0 !important}
   [data-m="brand"]{padding:7px 12px !important;gap:9px !important}   /* adjust top-bar padding here */
   [data-m="brand-logo"]{padding:3px 5px !important}
   [data-m="brand-logo"] img{height:20px !important}                 /* adjust logo size here */
@@ -58,6 +61,9 @@ a:hover{color:#252061}
 
   /* the grid: one figure per row, shown whole instead of cropped to a fixed box */
   [data-m="grid"]{grid-template-columns:1fr !important;padding:12px !important;gap:12px !important}   /* adjust card spacing here */
+  /* rows keep each card at its full height, so the list overflows and scrolls
+     instead of squeezing every card into the screen */
+  [data-m="grid"]{grid-auto-rows:max-content !important}
   [data-m="card"]{min-height:0 !important}
   [data-m="thumb"]{height:auto !important;min-height:0 !important}
   [data-m="thumb"] img{display:block}
@@ -127,7 +133,7 @@ a:hover{color:#252061}
   </div>
 
   <!-- main -->
-  <div style="flex:1;display:flex;flex-direction:column;min-width:0;position:relative">
+  <div data-m="main" style="flex:1;display:flex;flex-direction:column;min-width:0;position:relative">
     <div data-m="head" style="display:flex;align-items:center;gap:12px;padding:13px 22px;background:#fff;border-bottom:1px solid #C9D2E6">
       <!-- the heading wears the guide's reversed chip -->
       <div style="background:#252061;color:#fff;font-size:11px;font-weight:600;letter-spacing:.06em;padding:4px 11px 3px">{{ heading }}</div>
