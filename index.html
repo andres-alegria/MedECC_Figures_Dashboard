@@ -279,7 +279,9 @@ a:hover{color:#252061}
           <div class="rq-field">
             <label for="rq-sources">Files and sources <span class="rq-opt">(optional)</span></label>
             <div id="rq-sources-help" class="rq-help">References or links to data files, images or any other file you want to share.</div>
-            <textarea id="rq-sources" rows="2" value="{{ rq.v.sources }}" onChange="{{ rq.on.sources }}" aria-describedby="rq-sources-help"></textarea>
+            <!-- the form service takes no attachments on the free plan, hence links only -->
+            <div id="rq-sources-note" class="rq-help">Sorry. No uploads allowed here. If you need to share a file, please use a link from where it can be downloaded.</div>
+            <textarea id="rq-sources" rows="2" value="{{ rq.v.sources }}" onChange="{{ rq.on.sources }}" aria-describedby="rq-sources-help rq-sources-note"></textarea>
           </div>
 
           <div class="rq-actions">
