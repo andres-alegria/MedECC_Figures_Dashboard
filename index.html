@@ -31,6 +31,55 @@ a{color:#2C4B8F;text-decoration-color:#C9D2E6;text-underline-offset:2px}
 a:hover{color:#252061}
 
 /* ---------------------------------------------------------------------------
+   Requests form. Same dress as the rest of the dashboard: blue type, square
+   corners, the reversed #252061 for the send button and the help pop-ups.
+   Field borders and help text are a step darker than the page hairlines so
+   they stay readable (>= 3:1 for borders, >= 4.5:1 for text, on white).
+   --------------------------------------------------------------------------- */
+.rq-scroll{flex:1;min-height:0;overflow-y:auto;background:#FFFFFF}
+.rq-form{max-width:680px;padding:24px 22px 48px;display:flex;flex-direction:column;gap:20px}   /* adjust form width and field spacing here */
+.rq-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 16px}
+.rq-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rq-labelrow{position:relative;display:flex;align-items:center;gap:2px}
+.rq-field label{font-size:12.5px;font-weight:600;color:#2C4B8F}                 /* adjust label size and colour here */
+.rq-opt{font-weight:400;color:#56699A}
+.rq-help{font-size:12px;line-height:1.5;color:#56699A;max-width:62ch}           /* adjust help-text colour here */
+.rq-field input,.rq-field select,.rq-field textarea{box-sizing:border-box;width:100%;margin:0;
+  font-family:inherit;font-size:13.5px;line-height:1.45;color:#2C4B8F;background:#FFFFFF;
+  border:1px solid #8193BF;border-radius:0;padding:9px 10px}                    /* adjust field border colour here */
+.rq-field textarea{resize:vertical;min-height:64px}
+.rq-field select{cursor:pointer}
+.rq-field input:hover,.rq-field select:hover,.rq-field textarea:hover{border-color:#2C4B8F}
+.rq-field input:focus-visible,.rq-field select:focus-visible,.rq-field textarea:focus-visible{
+  outline:2px solid #2C4B8F;outline-offset:0;border-color:#2C4B8F}               /* adjust focus ring here */
+.rq-field [aria-invalid="true"]{border-color:#B3402B}
+.rq-err{font-size:12px;line-height:1.45;color:#B3402B}                          /* adjust error colour here */
+/* the info button: a 28px tap target around a 15px icon, pulled into the label line */
+.rq-info{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-7px 0;
+  padding:0;border:0;background:none;color:#2C4B8F;cursor:pointer}             /* adjust info-icon colour here */
+.rq-info:hover,.rq-info[aria-expanded="true"]{color:#252061}
+.rq-info:focus-visible{outline:2px solid #2C4B8F;outline-offset:-3px}
+.rq-info svg{width:15px;height:15px;display:block}                              /* adjust info-icon size here */
+.rq-tip{position:absolute;top:calc(100% + 6px);left:0;z-index:2;width:min(300px,calc(100vw - 48px));
+  background:#252061;color:#FFFFFF;font-size:12px;line-height:1.5;padding:9px 11px;
+  transform-origin:top left;animation:rq-tip-in .16s cubic-bezier(.23,1,.32,1)} /* adjust pop-up colours here */
+@keyframes rq-tip-in{from{opacity:0;transform:translateY(-3px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.rq-tip{animation:none}}
+.rq-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:4px}
+.rq-send{font-family:inherit;font-weight:600;font-size:12px;letter-spacing:.04em;padding:11px 20px;
+  border:0;border-radius:0;background:#252061;color:#FFFFFF;cursor:pointer}     /* adjust send-button colours here */
+.rq-send:hover{background:#2C4B8F}
+.rq-send:focus-visible,.rq-again:focus-visible{outline:2px solid #2C4B8F;outline-offset:2px}
+.rq-send:disabled{cursor:progress;background:#2C4B8F}
+.rq-status{font-size:12px;line-height:1.5;flex:1 1 220px}
+.rq-done{gap:12px}
+.rq-done-head{font-size:15px;font-weight:700;color:#2C4B8F}
+.rq-done p{margin:0;font-size:13px;line-height:1.55;color:#2C4B8F;max-width:62ch}
+.rq-again{align-self:flex-start;font-family:inherit;font-weight:600;font-size:12px;letter-spacing:.04em;padding:10px 18px;
+  border:1px solid #2C4B8F;border-radius:0;background:#FFFFFF;color:#2C4B8F;cursor:pointer}
+.rq-again:hover{background:#F4F7FB}
+
+/* ---------------------------------------------------------------------------
    Small screens (phones, portrait tablets). Everything below only applies under
    the breakpoint, so the desktop layout is untouched. The elements carry
    data-m="…" hooks; !important is needed to beat their inline styles.
@@ -84,7 +133,8 @@ a:hover{color:#252061}
   [data-m="d-feed"]{overflow:visible !important}
 
   /* 16px stops iOS from zooming the page when a field is tapped */
-  input,textarea{font-size:16px !important}
+  input,textarea,select{font-size:16px !important}
+  .rq-form{padding:16px 16px 40px}   /* adjust form padding on phones here */
 }
 /* two figures per row on wider small screens (large phones in landscape, small tablets) */
 @media (min-width:560px) and (max-width:820px){
@@ -152,6 +202,101 @@ a:hover{color:#252061}
       <!-- adjust the backdrop shown while the board loads here -->
       <div style="flex:1;min-height:0;display:flex;background:#F4F4F4">
         <iframe src="{{ moodUrl }}" title="MAR2 moodboard" allow="camera;microphone;geolocation;display-capture;clipboard-write" style="flex:1;width:100%;height:100%;border:0;background:#F4F4F4"></iframe>
+      </div>
+    </sc-if>
+
+    <!-- requests for graphics support; sent by email through Web3Forms (key in the web3formsKey prop below).
+         Field wording lives in the markup here; styles in the .rq-* rules at the top. -->
+    <sc-if value="{{ reqShow }}" hint-placeholder-val="{{ false }}">
+      <div class="rq-scroll" onClick="{{ rq.closeTip }}" onKeyDown="{{ rq.key }}">
+        <sc-if value="{{ rq.formShow }}" hint-placeholder-val="{{ true }}">
+        <div class="rq-form">
+          <div class="rq-pair">
+            <div class="rq-field">
+              <label for="rq-name">Name</label>
+              <input id="rq-name" type="text" sc-camel-auto-complete="name" value="{{ rq.v.name }}" onChange="{{ rq.on.name }}" aria-invalid="{{ rq.inv.name }}" aria-describedby="rq-name-err">
+              <sc-if value="{{ rq.inv.name }}" hint-placeholder-val="{{ false }}"><div id="rq-name-err" class="rq-err">{{ rq.err.name }}</div></sc-if>
+            </div>
+            <div class="rq-field">
+              <label for="rq-email">Email</label>
+              <input id="rq-email" type="email" sc-camel-auto-complete="email" value="{{ rq.v.email }}" onChange="{{ rq.on.email }}" aria-invalid="{{ rq.inv.email }}" aria-describedby="rq-email-err">
+              <sc-if value="{{ rq.inv.email }}" hint-placeholder-val="{{ false }}"><div id="rq-email-err" class="rq-err">{{ rq.err.email }}</div></sc-if>
+            </div>
+          </div>
+
+          <div class="rq-field" style="max-width:320px">
+            <label for="rq-chapter">Chapter</label>
+            <select id="rq-chapter" value="{{ rq.v.chapter }}" onChange="{{ rq.on.chapter }}" aria-invalid="{{ rq.inv.chapter }}" aria-describedby="rq-chapter-err">
+              <option value="">Choose a chapter</option>
+              <option value="Chapter 1">Chapter 1</option>
+              <option value="Chapter 2">Chapter 2</option>
+              <option value="Chapter 3">Chapter 3</option>
+              <option value="Chapter 4">Chapter 4</option>
+              <option value="Chapter 5">Chapter 5</option>
+              <option value="Chapter 6">Chapter 6</option>
+              <option value="Chapter 7">Chapter 7</option>
+              <option value="SPM">SPM</option>
+            </select>
+            <sc-if value="{{ rq.inv.chapter }}" hint-placeholder-val="{{ false }}"><div id="rq-chapter-err" class="rq-err">{{ rq.err.chapter }}</div></sc-if>
+          </div>
+
+          <div class="rq-field">
+            <div class="rq-labelrow">
+              <label for="rq-title">Figure title <span class="rq-opt">(optional)</span></label>
+              <!-- info icon: Noun Project #7633211; adjust its pop-up wording below -->
+              <button type="button" id="rq-tip-btn-title" class="rq-info" aria-label="What goes in the figure title?" aria-expanded="{{ rq.tipTitleOpen }}" aria-controls="rq-tip-title" onClick="{{ rq.tipTitle }}"><svg sc-camel-view-box="16 16 68 68" aria-hidden="true" focusable="false"><path fill="currentColor" sc-camel-fill-rule="evenodd" d="m22 50c0 15.465 12.535 28 28 28s28-12.535 28-28-12.535-28-28-28-28 12.535-28 28zm28-34c-18.777 0-34 15.223-34 34s15.223 34 34 34 34-15.223 34-34-15.223-34-34-34zm-3 30c0-1.6562 1.3438-3 3-3s3 1.3438 3 3v18c0 1.6562-1.3438 3-3 3s-3-1.3438-3-3zm3-13c-1.6562 0-3 1.3438-3 3s1.3438 3 3 3 3-1.3438 3-3-1.3438-3-3-3z"/></svg></button>
+              <sc-if value="{{ rq.tipTitleOpen }}" hint-placeholder-val="{{ false }}">
+                <div id="rq-tip-title" class="rq-tip" onClick="{{ rq.stop }}">The title states the figure's key message: what the reader should learn from it.</div>
+              </sc-if>
+            </div>
+            <input id="rq-title" type="text" value="{{ rq.v.title }}" onChange="{{ rq.on.title }}">
+          </div>
+
+          <div class="rq-field">
+            <div class="rq-labelrow">
+              <label for="rq-subtitle">Subtitle <span class="rq-opt">(optional)</span></label>
+              <button type="button" id="rq-tip-btn-subtitle" class="rq-info" aria-label="What goes in the subtitle?" aria-expanded="{{ rq.tipSubOpen }}" aria-controls="rq-tip-subtitle" onClick="{{ rq.tipSub }}"><svg sc-camel-view-box="16 16 68 68" aria-hidden="true" focusable="false"><path fill="currentColor" sc-camel-fill-rule="evenodd" d="m22 50c0 15.465 12.535 28 28 28s28-12.535 28-28-12.535-28-28-28-28 12.535-28 28zm28-34c-18.777 0-34 15.223-34 34s15.223 34 34 34 34-15.223 34-34-15.223-34-34-34zm-3 30c0-1.6562 1.3438-3 3-3s3 1.3438 3 3v18c0 1.6562-1.3438 3-3 3s-3-1.3438-3-3zm3-13c-1.6562 0-3 1.3438-3 3s1.3438 3 3 3 3-1.3438 3-3-1.3438-3-3-3z"/></svg></button>
+              <sc-if value="{{ rq.tipSubOpen }}" hint-placeholder-val="{{ false }}">
+                <div id="rq-tip-subtitle" class="rq-tip" onClick="{{ rq.stop }}">The subtitle supports the title, adding a little more description.</div>
+              </sc-if>
+            </div>
+            <input id="rq-subtitle" type="text" value="{{ rq.v.subtitle }}" onChange="{{ rq.on.subtitle }}">
+          </div>
+
+          <div class="rq-field">
+            <label for="rq-desc">Description</label>
+            <div id="rq-desc-help" class="rq-help">What type of support do you need, and what do you expect? For example: adapt or modify a figure, or plot data from a spreadsheet.</div>
+            <textarea id="rq-desc" rows="5" value="{{ rq.v.desc }}" onChange="{{ rq.on.desc }}" aria-invalid="{{ rq.inv.desc }}" aria-describedby="rq-desc-help rq-desc-err"></textarea>
+            <sc-if value="{{ rq.inv.desc }}" hint-placeholder-val="{{ false }}"><div id="rq-desc-err" class="rq-err">{{ rq.err.desc }}</div></sc-if>
+          </div>
+
+          <div class="rq-field">
+            <label for="rq-caption">Caption text <span class="rq-opt">(optional)</span></label>
+            <div id="rq-caption-help" class="rq-help">Tentative caption text that will accompany the figure.</div>
+            <textarea id="rq-caption" rows="4" value="{{ rq.v.caption }}" onChange="{{ rq.on.caption }}" aria-describedby="rq-caption-help"></textarea>
+          </div>
+
+          <div class="rq-field">
+            <label for="rq-sources">Data sources <span class="rq-opt">(optional)</span></label>
+            <div id="rq-sources-help" class="rq-help">Links or references to the data, if needed.</div>
+            <textarea id="rq-sources" rows="2" value="{{ rq.v.sources }}" onChange="{{ rq.on.sources }}" aria-describedby="rq-sources-help"></textarea>
+          </div>
+
+          <div class="rq-actions">
+            <button type="button" class="rq-send" onClick="{{ rq.send }}" disabled="{{ rq.sending }}">{{ rq.sendLabel }}</button>
+            <div class="rq-status" role="status" aria-live="polite" style="color:{{ rq.msgCol }}">{{ rq.msg }}</div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- shown after a request has gone out -->
+        <sc-if value="{{ rq.doneShow }}" hint-placeholder-val="{{ false }}">
+          <div class="rq-form rq-done" role="status">
+            <div class="rq-done-head">Request sent</div>
+            <p>Thank you, {{ rq.done.name }}. Your request for {{ rq.done.chapter }} has reached the coordinator by email, and any reply will go to {{ rq.done.email }}.</p>
+            <button type="button" class="rq-again" onClick="{{ rq.again }}">Send another request</button>
+          </div>
+        </sc-if>
       </div>
     </sc-if>
 
@@ -268,21 +413,29 @@ class Component extends DCLogic {
     ready: false,
     ch: 0, sel: null, ver: {},
     who: '', drafts: {}, comments: {}, statuses: {}, extra: {}, extraFigs: [],
-    unlocked: false, gateVal: '', gateMsg: ''
+    unlocked: false, gateVal: '', gateMsg: '',
+    // the Requests form: field values, field errors, which help pop-up is open, send state
+    rq: { name: '', email: '', chapter: '', title: '', subtitle: '', desc: '', caption: '', sources: '' },
+    rqErr: {}, rqTip: null, rqSending: false, rqMsg: '', rqDone: null
   };
 
   componentDidMount() {
     const tryLoad = () => {
       if (window.MEDECC_FIGURES) {
-        let statuses = {}, who = '', unlocked = false;
+        let statuses = {}, who = '', unlocked = false, rqSaved = {}, email = '';
         try {
           // comments are NOT read back from localStorage — comments.csv is the single
           // source of truth on reload; local state below is just an optimistic, in-session cache
           statuses = JSON.parse(localStorage.getItem('medeccFigStatuses') || '{}');
           who = localStorage.getItem('medeccFigWho') || '';
           unlocked = localStorage.getItem('medeccGateOk') === '1';
+          // an unsent request survives a reload; name and email are remembered after a send
+          rqSaved = JSON.parse(localStorage.getItem('medeccRequestDraft') || '{}');
+          email = localStorage.getItem('medeccFigEmail') || '';
         } catch (e) {}
-        this.setState({ ready: true, statuses, who, unlocked });
+        const rq = { ...this.state.rq, name: who, email };
+        Object.keys(rq).forEach(k => { if (typeof rqSaved[k] === 'string') rq[k] = rqSaved[k]; });
+        this.setState({ ready: true, statuses, who, unlocked, rq });
         this.probeVersions();
         this.loadSheet();
         this.loadComments();
@@ -487,6 +640,78 @@ class Component extends DCLogic {
     });
   }
 
+  // ---- requests for graphics support: same Web3Forms key as the feedback, so they reach the same inbox ----
+  rqSet(k, v) {
+    const rq = { ...this.state.rq, [k]: v };
+    const rqErr = { ...this.state.rqErr };
+    delete rqErr[k];
+    this.setState({ rq, rqErr });
+    this.persist('medeccRequestDraft', rq);
+  }
+
+  rqCheck(rq) {
+    // adjust which fields are required, and their messages, here
+    const err = {};
+    if (!rq.name.trim()) err.name = 'Please add your name.';
+    if (!rq.email.trim()) err.email = 'Please add your email so the reply can reach you.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rq.email.trim())) err.email = 'This email address looks incomplete.';
+    if (!rq.chapter) err.chapter = 'Please choose a chapter.';
+    if (!rq.desc.trim()) err.desc = 'Please describe the support you need.';
+    return err;
+  }
+
+  sendRequest() {
+    if (this.state.rqSending) return;
+    const rq = this.state.rq;
+    const err = this.rqCheck(rq);
+    const first = ['name', 'email', 'chapter', 'desc'].find(k => err[k]);
+    if (first) {
+      this.setState({ rqErr: err, rqMsg: '', rqTip: null });
+      setTimeout(() => { const el = document.getElementById('rq-' + first); if (el) el.focus(); }, 0);
+      return;
+    }
+    const name = rq.name.trim(), email = rq.email.trim();
+    const opt = (v) => v.trim() || '(left blank)';
+    const accessKey = this.props.web3formsKey ?? '4eb5b972-4e0a-47be-95fb-ca527f57c60b';
+    // give up after 20 s rather than leave the button on "Sending…"
+    const ctrl = window.AbortController ? new AbortController() : null;
+    const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 20000);
+    this.setState({ rqSending: true, rqMsg: '', rqTip: null });
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      signal: ctrl ? ctrl.signal : undefined,
+      // no "figure" or "comment" keys, so these rows never show up as figure feedback if
+      // the form service's export is merged into comments.csv
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: 'Graphics request: ' + rq.chapter + ', ' + name,   // adjust the email subject here
+        from_name: 'MAR2 Figure dashboard',
+        replyto: email,
+        name, email,
+        'Chapter': rq.chapter,
+        'Figure title': opt(rq.title),
+        'Subtitle': opt(rq.subtitle),
+        'Description': rq.desc.trim(),
+        'Caption text': opt(rq.caption),
+        'Data sources': opt(rq.sources)
+      })
+    }).then(r => r.json()).then(j => {
+      clearTimeout(timer);
+      if (!(j.success === true || j.success === 'true')) { const e = new Error(j.message || 'send failed'); e.fromService = true; throw e; }
+      const blank = { name, email, chapter: '', title: '', subtitle: '', desc: '', caption: '', sources: '' };
+      this.setState({ rqSending: false, rqErr: {}, rq: blank, rqDone: { name, email, chapter: rq.chapter } });
+      try { localStorage.removeItem('medeccRequestDraft'); } catch (e) {}
+      this.persist('medeccFigEmail', email);
+      if (!this.state.who) { this.setState({ who: name }); this.persist('medeccFigWho', name); }
+    }).catch((err) => {
+      clearTimeout(timer);
+      const detail = (err && err.name === 'AbortError') ? ' (the mail service did not answer)'
+                   : (err && err.fromService && err.message) ? ' (' + err.message + ')' : '';
+      this.setState({ rqSending: false, rqMsg: 'Could not send' + detail + '. Your answers are kept: please try again, or email the coordinator directly.' });
+    });
+  }
+
   allVersions(f) {
     return f.versions.concat(this.state.extra[f.id] || []).sort((a, b) => a.v - b.v);
   }
@@ -607,12 +832,13 @@ class Component extends DCLogic {
     const unlocked = s.unlocked || !requireGate;
     const cols = this.props.gridColumns ?? 4;
 
-    // 'style' and 'mood' are not chapters: each opens an embedded page in place of the grid
-    const pages = ['style', 'mood'];
+    // 'style', 'mood' and 'req' are not chapters: each opens its own page in place of the grid
+    const pages = ['style', 'mood', 'req'];
     const isPage = pages.includes(s.ch);
     const navItems = [{ ch: 'style', label: 'Figure style' }, { ch: 'mood', label: 'Moodboard' },
                       { ch: 0, label: 'All figures' }]
       .concat(chapters.map(ch => ({ ch, label: ch === 'SPM' ? 'SPM' : 'Chapter ' + ch })))
+      .concat([{ ch: 'req', label: 'Requests' }])
       .map(n => {
       const active = s.ch === n.ch;
       return {
@@ -649,15 +875,46 @@ class Component extends DCLogic {
       },
       heading: s.ch === 'style' ? 'Figure style guidelines'
              : s.ch === 'mood' ? 'Moodboard'
+             : s.ch === 'req' ? 'Graphics support requests'
              : s.ch === 0 ? 'All figures'
              : (s.ch === 'SPM' ? 'SPM' : 'Chapter ' + s.ch),
       // adjust the page subtitles here
       headingSub: s.ch === 'style' ? 'The style we suggest for MAR2 figures'
                 : s.ch === 'mood' ? 'Graphics that inspire us. Add links, images or PDFs and simply tell us what you like about them; no account needed.'
+                : s.ch === 'req' ? 'Ask for help with a figure. Your request reaches the coordinator by email.'
                 : list.length + (list.length === 1 ? ' figure' : ' figures'),
       styleShow: s.ch === 'style',
       moodShow: s.ch === 'mood',
       moodUrl: this.props.moodboardUrl ?? 'https://padlet.com/embed/s025qoxqem7pzgefsfmn',
+      reqShow: s.ch === 'req',
+      rq: {
+        formShow: !s.rqDone,
+        doneShow: !!s.rqDone,
+        done: s.rqDone || {},
+        v: s.rq,
+        on: Object.fromEntries(Object.keys(s.rq).map(k => [k, (e) => this.rqSet(k, e.target.value)])),
+        err: s.rqErr,
+        inv: { name: !!s.rqErr.name, email: !!s.rqErr.email, chapter: !!s.rqErr.chapter, desc: !!s.rqErr.desc },
+        // help pop-ups: the icon toggles one, a click anywhere else or Escape closes it
+        tipTitleOpen: s.rqTip === 'title',
+        tipSubOpen: s.rqTip === 'subtitle',
+        tipTitle: (e) => { e.stopPropagation(); this.setState({ rqTip: this.state.rqTip === 'title' ? null : 'title' }); },
+        tipSub: (e) => { e.stopPropagation(); this.setState({ rqTip: this.state.rqTip === 'subtitle' ? null : 'subtitle' }); },
+        stop: (e) => e.stopPropagation(),
+        closeTip: () => { if (this.state.rqTip) this.setState({ rqTip: null }); },
+        key: (e) => {
+          if (e.key !== 'Escape' || !this.state.rqTip) return;
+          const btn = document.getElementById('rq-tip-btn-' + this.state.rqTip);
+          this.setState({ rqTip: null });
+          if (btn) btn.focus();
+        },
+        send: () => this.sendRequest(),
+        sending: !!s.rqSending,
+        sendLabel: s.rqSending ? 'Sending…' : 'Send request',
+        msg: s.rqMsg || '',
+        msgCol: '#B3402B',
+        again: () => this.setState({ rqDone: null, rqMsg: '' })
+      },
       gridShow: !isPage,
       listEmpty: list.length === 0,
       cols,
