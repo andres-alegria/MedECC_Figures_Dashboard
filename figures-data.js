@@ -39,6 +39,25 @@ window.MEDECC_FIGURES = [
   ]
  },
  {
+  "id": "ch1-figmap",
+  "chapter": 1,
+  "figure": "MAP",
+  "variant": "",
+  "label": "Fig. 1.MAP",
+  "title": "",
+  "caption": "",
+  "notes": "",
+  "contact": "",
+  "date": "",
+  "versions": [
+   {
+    "v": 1,
+    "file": "figures/Ch_1_Figure_MAP_v1.jpg",
+    "mtime": 1796127253
+   }
+  ]
+ },
+ {
   "id": "ch2-fig1",
   "chapter": 2,
   "figure": 1,
