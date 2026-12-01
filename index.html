@@ -265,7 +265,7 @@ a:hover{color:#252061}
 
           <div class="rq-field">
             <label for="rq-desc">Description</label>
-            <div id="rq-desc-help" class="rq-help">What type of support do you need, and what do you expect? For example: adapt or modify a figure, or plot data from a spreadsheet.</div>
+            <div id="rq-desc-help" class="rq-help">What type of support do you need, and what do you expect? For example: adapt or modify a figure, or plot data from a data file.</div>
             <textarea id="rq-desc" rows="5" value="{{ rq.v.desc }}" onChange="{{ rq.on.desc }}" aria-invalid="{{ rq.inv.desc }}" aria-describedby="rq-desc-help rq-desc-err"></textarea>
             <sc-if value="{{ rq.inv.desc }}" hint-placeholder-val="{{ false }}"><div id="rq-desc-err" class="rq-err">{{ rq.err.desc }}</div></sc-if>
           </div>
